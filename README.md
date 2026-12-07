@@ -2,6 +2,7 @@
 
 Find nearby players and send client events to them from server scripts, using the scope data OneSync already keeps instead of looping over every player on the server.
 
+[![test](https://github.com/jxeqoz/onesync_nearby/actions/workflows/test.yml/badge.svg)](https://github.com/jxeqoz/onesync_nearby/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ```lua
