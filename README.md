@@ -211,11 +211,29 @@ Prints the number of online players, players with a tracked scope, scope links, 
 - `playerLeftScope` removes the pair, and `playerDropped` clears everything that refers to the player.
 - A search takes the union of both sets for the player, reads each position with `GetEntityCoords`, and keeps those within `maxDistance`.
 
-The behavior was checked against FiveM's source, [`ServerGameState.cpp`](https://github.com/citizenfx/fivem/blob/master/code/components/citizen-server-impl/src/state/ServerGameState.cpp) and [`ServerGameState.h`](https://github.com/citizenfx/fivem/blob/master/code/components/citizen-server-impl/include/state/ServerGameState.h):
+### Source references
 
-- the scope events are only queued when `fx::IsBigMode()` is true, which is `onesync on`;
-- a client's player slots run from 127 down to 0, skipping 31, and a player who finds no free slot is not created and fires no event;
-- relevance is the 2D distance to the player's focus positions against `GetDistanceCullingRadius`, which defaults to 424 m.
+Everything above was checked against FiveM's server code. The links point at commit [`781f7aa`](https://github.com/citizenfx/fivem/tree/781f7aadcc2bd02094d137ce409b64531d62613d), so the line numbers stay valid when `master` moves.
+
+`code/components/citizen-server-impl/src/state/ServerGameState.cpp`
+
+| Lines | What it shows |
+| --- | --- |
+| [L628-L663](https://github.com/citizenfx/fivem/blob/781f7aadcc2bd02094d137ce409b64531d62613d/code/components/citizen-server-impl/src/state/ServerGameState.cpp#L628-L663) | `GetPlayerFocusPos`: a player's focus is their ped position, plus their free camera or camera offset when they use one. |
+| [L1087-L1101](https://github.com/citizenfx/fivem/blob/781f7aadcc2bd02094d137ce409b64531d62613d/code/components/citizen-server-impl/src/state/ServerGameState.cpp#L1087-L1101) | Relevance compares the 2D distance (`x` and `y` only) between an entity and each focus position with `GetDistanceCullingRadius`. |
+| [L1543](https://github.com/citizenfx/fivem/blob/781f7aadcc2bd02094d137ce409b64531d62613d/code/components/citizen-server-impl/src/state/ServerGameState.cpp#L1543) | Player removal is handled inside `if (fx::IsBigMode())`, which is only true with `onesync on`. |
+| [L1566-L1584](https://github.com/citizenfx/fivem/blob/781f7aadcc2bd02094d137ce409b64531d62613d/code/components/citizen-server-impl/src/state/ServerGameState.cpp#L1566-L1584) | `playerLeftScope` is declared and queued with `{ player, for }` as strings. |
+| [L1658](https://github.com/citizenfx/fivem/blob/781f7aadcc2bd02094d137ce409b64531d62613d/code/components/citizen-server-impl/src/state/ServerGameState.cpp#L1658) | Player creation is also inside `if (fx::IsBigMode())`. |
+| [L1672-L1700](https://github.com/citizenfx/fivem/blob/781f7aadcc2bd02094d137ce409b64531d62613d/code/components/citizen-server-impl/src/state/ServerGameState.cpp#L1672-L1700) | Free slot search from 127 down to 0, skipping 31: at most 127 other players per client. |
+| [L1716-L1734](https://github.com/citizenfx/fivem/blob/781f7aadcc2bd02094d137ce409b64531d62613d/code/components/citizen-server-impl/src/state/ServerGameState.cpp#L1716-L1734) | `playerEnteredScope` is declared and queued with `{ player, for }` once a slot is assigned. |
+| [L1736-L1740](https://github.com/citizenfx/fivem/blob/781f7aadcc2bd02094d137ce409b64531d62613d/code/components/citizen-server-impl/src/state/ServerGameState.cpp#L1736-L1740) | With no free slot the player is not created (`canCreate = false`) and no event is fired. |
+| [L8044](https://github.com/citizenfx/fivem/blob/781f7aadcc2bd02094d137ce409b64531d62613d/code/components/citizen-server-impl/src/state/ServerGameState.cpp#L8044) | `onesync_distanceCulling` is on by default. |
+
+`code/components/citizen-server-impl/include/state/ServerGameState.h`
+
+| Lines | What it shows |
+| --- | --- |
+| [L982-L998](https://github.com/citizenfx/fivem/blob/781f7aadcc2bd02094d137ce409b64531d62613d/code/components/citizen-server-impl/include/state/ServerGameState.h#L982-L998) | `GetDistanceCullingRadius`: the entity override, then the player's culling radius, then the default of 424 m. |
 
 ## Tests
 
